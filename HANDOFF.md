@@ -1,3 +1,13 @@
+# Secure Records — issue #95 / draft PR #97
+
+Owner chatgpt; claim released at this checkpoint. Branch `chatgpt/secure-records-foundation`; base fb1147f3ae. Scope: initial foundation, no production changes.
+
+Done: private schema review candidate and metadata validator plus 12 fictional assertions; checked live table definitions using metadata only. Same validator passed all 12 cases directly in the authoring JS runtime. Committed Node tests are not independently executed here. Local checkout, Supabase CLI, disposable PostgreSQL and browser test execution against repository unavailable; SQL deliberately outside migrations and not tested. No real data, encryption service, UI, grants, buckets, or deployments.
+
+NEXT STEP: in a full checkout of this branch run `node --test tests/secure-records-draft.test.cjs`, then review the schema with existing staff/portfolio constraints and create an actual migration using Supabase CLI in disposable PostgreSQL. Implement DB-enforced scope and review, crypto/key custody, protected API and private upload/UI before any production activation. See docs/secure-records/README.md. Keep PR draft.
+
+---
+
 # Secure Records — issue #95
 
 Owner: chatgpt (this session; not an operational staff identity). Claim: 2026-11-30 22:21 UTC to 22:51 UTC. Branch `chatgpt/secure-records-foundation`; base `fb1147f3ae77dc611d98366386bdcca76aa613f5`.

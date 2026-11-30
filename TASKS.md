@@ -2,6 +2,14 @@
 
 **Active delivery index · 2026-11-22.** Authoritative for new work until reviewed/superseded. Historical checklist snapshots below are retained for investigation but must not be re-executed solely because an old box is unchecked. This is **planning, not production write or merge permission**. Consult [ROADMAP](docs/ROADMAP.md), [HANDOFF](HANDOFF.md), [AGENTS](AGENTS.md), and current main/PR status before a new task is claimed.
 
+## OPS-SEC-RECORDS — issue #95 (draft PR #97)
+
+- [x] Initial review-only private schema and fictional metadata contract (no migration).
+- [ ] Review exact authorization, cross-table invariants, encryption/key custody; generate and test disposable migration.
+- [ ] Build protected staff create/verify/search/reveal/rotate/revoke and private documents/import.
+- [ ] Security and browser acceptance, then separate operator approval and verified real-data migration.
+- [ ] Separate metadata-only ChatGPT lookup if supported and authorized. No runtime Drive dependency.
+
 ## Individual task archiving
 
 - [x] Implemented in [PR #92](https://github.com/huzshk0707/Oaktown-ops/pull/92) for review. The fictional browser round trip verifies that the selected task returns to active work as In Progress. Staff manual acceptance follows approved release.
