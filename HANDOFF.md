@@ -1,3 +1,7 @@
+# OPS-SHIFT-BRIEF.3 / .5
+
+Owner Codex, 2026-11-30 02:04 UTC, expires 2026-11-30 02:34 UTC. Branch codex/glanceable-shift-brief, base f8358c9. Fictional prototype accepted. NEXT STEP: connect the desktop brief to the shared Daily projection and reviewed intake.
+
 ## Activation guide reconciled
 
 The dated read-only assessment and the later Morning Plan instructions are both retained. The diff against Friday contains documentation only. Claim released. Next step: verify hosted CI and merge after Friday.
