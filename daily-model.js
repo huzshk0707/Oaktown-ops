@@ -20,10 +20,8 @@
  function latest(rows,day){return rows.filter(r=>validApproval(r,day)).sort((a,b)=>Date.parse(b.occurred_at)-Date.parse(a.occurred_at)||fraction(b.occurred_at).localeCompare(fraction(a.occurred_at))||b.id.localeCompare(a.id))[0]||null}
  function chooseFocus(tasks,selectedId){
   const selected=tasks.find(task=>task.id===selectedId);
-  if(selected)return {task:selected,label:'Last shown in Focus'};
-  const inProgress=tasks.find(task=>task.status==='in_progress');
-  if(inProgress)return {task:inProgress,label:'In progress'};
-  return tasks.length?{task:tasks[0],label:'Suggested focus'}:null;
+  if(selected)return {task:selected,label:'Pick up here'};
+  return tasks.length?{task:tasks[0],label:'Start here'}:null;
  }
  function project(tasks,day,selectedId=null){
   const active=F.order(tasks,day),owners=new Map();
@@ -32,7 +30,8 @@
    active,
    owners:[...owners.values()],
    waiting:active.filter(T.hasDependency),
-   attention:active.filter(task=>F.lane(task,day)!=='remaining'||(String(task.priority||'').toLowerCase()==='high'&&T.actionable(task)&&!T.hasDependency(task))),
+   attention:active.filter(task=>!T.hasDependency(task)&&F.lane(task,day)!=='remaining'),
+   high:active.filter(task=>!T.hasDependency(task)&&F.lane(task,day)==='remaining'&&task.priority==='high'&&T.actionable(task)),
    focus:chooseFocus(active.filter(task=>!T.hasDependency(task)),selectedId)
   };
  }

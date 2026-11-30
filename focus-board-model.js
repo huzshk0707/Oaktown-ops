@@ -7,10 +7,18 @@
   const schedule=T.scheduled(task);
   return schedule?.date<day?'overdue':schedule?.date===day?'today':String(task.priority||'').toLowerCase()==='urgent'?'urgent':'remaining';
  }
+ function untouched(task){
+  for(const date of [task.updated_at,task.created_at]){
+   const time=Date.parse(date);
+   if(Number.isFinite(time))return time;
+  }
+  return Infinity;
+ }
  function order(tasks,day=T.today()){
   const ranks={overdue:0,today:1,urgent:2,remaining:3};
   return T.classify(tasks,day).all.sort((a,b)=>ranks[lane(a,day)]-ranks[lane(b,day)]||
    compare(T.scheduled(a)?.date||'9999-99-99',T.scheduled(b)?.date||'9999-99-99')||priority(a)-priority(b)||
+   (!T.scheduled(a)&&!T.scheduled(b)?compare(untouched(a),untouched(b)):0)||
    compare(String(a.task_title||'').toLowerCase(),String(b.task_title||'').toLowerCase())||compare(String(a.id),String(b.id)));
  }
  function due(task){return T.scheduled({...task,intake_details:{due:task.intake_details?.due}})?.date||null}

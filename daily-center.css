@@ -172,3 +172,40 @@ html[data-ops-theme] .daily-task .daily-task-title {border:0;background:none;box
  html[data-ops-theme] .morning-mode .morning-dialog {width:calc(100vw - 24px);padding:18px;max-height:calc(100dvh - 24px)}
  .morning-dialog footer {flex-wrap:wrap}
 }
+
+/* Desktop shift brief. Keep the action first in DOM and keyboard order. */
+@media (min-width:1280px){
+ .morning-mode .morning-center{padding-top:12px}
+ .morning-mode .morning-heading{padding-bottom:0}
+ .morning-mode .morning-heading h1{font-size:28px;margin:0}
+ .morning-mode .morning-signal,.morning-mode .morning-eyebrow{display:none}
+ .morning-mode .daily-controls{padding:3px 0;margin:0}
+ .morning-mode .daily-brief{grid-template-columns:1fr 1fr;gap:8px;--brief-go:#c3e9de;--brief-on-go:#122e28;--brief-late:#ffdaaf;--brief-wait:#b7dcfb}
+ .morning-mode .daily-brief>.daily-panel{min-height:0;padding:10px 18px;animation:none}
+ .morning-mode .daily-brief .daily-pickup-panel{grid-column:1/-1;background:var(--brief-go);color:var(--brief-on-go);display:block}
+ .daily-pickup-panel::before{display:none}
+ .morning-mode .daily-brief header{margin:0;justify-content:flex-start}
+ .morning-mode .daily-brief-count{order:-1;font:650 29px/1 system-ui;border:0}
+ .daily-priorities-panel .daily-brief-count,.daily-urgent{color:var(--brief-late)}
+ .daily-blockers-panel .daily-brief-count,.daily-dependency{color:var(--brief-wait)}
+ .morning-mode #daily-pickup-title,.morning-mode #daily-pickup h3,.morning-mode .daily-pickup-action{color:var(--brief-on-go)}
+ .morning-mode #daily-pickup-title{font-size:15px}
+ .morning-mode #daily-pickup h3{font-size:30px;margin:2px 0}
+ .morning-mode #daily-pickup .daily-pickup-action{margin:0 0 5px}
+ .morning-mode #daily-pickup .daily-personal-cue{display:block;overflow:visible}
+ html[data-ops-theme] .morning-mode #daily-start{background:var(--brief-on-go);color:white;min-height:32px;margin:0}
+ .daily-last-task{background:transparent;color:var(--brief-on-go);text-decoration:underline;border:0}
+ .morning-mode .daily-brief .daily-task{padding:3px 0}
+ .morning-mode .daily-brief .daily-dependency{display:inline-block;margin:0 8px 0 0}
+ .morning-mode #daily-high summary{cursor:pointer;padding:4px 0}
+}
+#daily-capture:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;color:#e4f1f5;background:#142332}
+#daily-capture input{min-width:0;flex:1}
+.focus-board-tools{flex-wrap:wrap}
+#focus-cue{max-width:100%;min-width:0}
+@media(min-width:1280px){
+ .daily-pickup-context{margin:0;color:var(--brief-on-go);font-size:15px}
+ .morning-mode .daily-brief .daily-brief-count{font-size:36px}
+ html[data-ops-theme] .morning-mode .daily-brief .daily-task-title{font-size:17px}
+ .morning-mode .daily-brief .daily-task-meta,.morning-mode .daily-brief .daily-dependency,.morning-mode .daily-pickup-action{font-size:15px}
+}

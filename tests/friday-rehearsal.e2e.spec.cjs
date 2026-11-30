@@ -169,7 +169,7 @@ test('Friday routes one statement through Leslie’s review, then resumes Gary f
   await reportFixture(page, workEvents);
   await page.goto(ORIGIN + '/#/morning');
   await signIn(page);
-  await expect(page.locator('#daily-priorities .daily-task-title')).toHaveText([STATEMENT, HOURS]);
+  await expect(page.locator('#daily-priorities .daily-task-title')).toHaveText([HOURS]);
   await expect(page.locator('#daily-pickup')).toContainText(STATEMENT);
   await page.locator('#daily-start').click();
   await expect(page.locator('.focus-card[data-offset="0"]')).toHaveAttribute('data-task-id', statement.id);
@@ -224,7 +224,7 @@ test('Friday routes one statement through Leslie’s review, then resumes Gary f
   await page.locator('[data-workspace="morning"]').click();
   await page.reload();
   await expect(page.locator('#daily-pickup')).toContainText(RESUME);
-  await expect(page.locator('#daily-pickup')).toContainText('In progress');
+  await expect(page.locator('#daily-pickup-title')).toHaveText('Start here');
   await expect(page.locator('#daily-priorities')).not.toContainText(STATEMENT);
   await page.locator('#morning-command-exit').click();
   await page.locator('#eod-generate').click();

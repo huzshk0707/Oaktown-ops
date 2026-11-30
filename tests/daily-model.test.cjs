@@ -24,11 +24,11 @@ test('a dated callback needs attention while only a recorded dependency is waiti
  const brief=D.project(tasks,day,waiting.id);
  assert.deepEqual(brief.attention.map(t=>t.id),[callback.id]);
  assert.deepEqual(brief.waiting.map(t=>t.id),[waiting.id]);
- assert.equal(brief.focus.task.id,started.id);
- assert.equal(brief.focus.label,'In progress');
+ assert.equal(brief.focus.task.id,callback.id);
+ assert.equal(brief.focus.label,'Start here');
  assert.equal(D.project(tasks,day,callback.id).focus.task.id,callback.id);
  assert.equal(D.project([waiting],day).focus,null);
- assert.equal(D.project([callback],day).focus.label,'Suggested focus');
+ assert.equal(D.project([callback],day).focus.label,'Start here');
 });
 test('Eastern date stays on prior business day while India and UTC advance',()=>{assert.equal(T.today(new Date('2026-11-17T02:30:00Z')),day)});
 module.exports={approval,day};
@@ -41,7 +41,7 @@ test('high-priority actionable undated work is attention, not an external depend
  const noAction={id:id(14),task_title:'High priority without next step',status:'pending',priority:'high',intake_details:{}};
  const completed={id:id(15),task_title:'Completed high-priority work',status:'completed',priority:'high',intake_details:{next_action:'Already done.'}};
  const tasks=[a06,contact,blocked,external,noAction,completed],before=JSON.stringify(tasks),p=D.project(tasks,day);
- assert.deepEqual(p.attention.map(t=>t.id),[contact.id,a06.id]);
+ assert.deepEqual(p.high.map(t=>t.id),[contact.id,a06.id]);
  assert.deepEqual(p.waiting.map(t=>t.id),[external.id,blocked.id]);
  assert.equal(p.active.some(t=>t.id===completed.id),false);
  assert.equal(p.active.some(t=>t.id===noAction.id),true);
@@ -53,4 +53,10 @@ test('an explicit contact action is not misrepresented as waiting on the contact
  assert.equal(T.actionable(task),true);assert.equal(T.hasDependency(task),false);
  const waiting={status:'waiting',intake_details:{waiting_on:'Tenant'}};
  assert.equal(T.hasDependency(waiting),true);
+});
+
+test('undated equal-priority tasks use oldest known modification time, with stable missing-date ties',()=>{
+ const task=(id,task_title,updated_at)=>({id,task_title,updated_at,status:'pending',priority:'normal'});
+ const tasks=[task('1','Alpha',null),task('2','Beta','2026-11-12'),task('3','Zebra','2026-11-01')];
+ assert.deepEqual(F.order(tasks,day).map(t=>t.id),['3','2','1']);
 });

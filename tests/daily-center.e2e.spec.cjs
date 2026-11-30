@@ -6,7 +6,7 @@ const {saved}=require('./daily-fixtures.cjs');
 async function open(page,count=9){const s=await morningMock(page,count);s.events=[saved(s)];await page.goto(ORIGIN+'/#/morning');await signIn(page);await expect(page.locator('#daily-plan-status')).toHaveText('Approved');return s}
 test.use({viewport:{width:1440,height:1080}});
 test('dashboard automatically reads another authorized staff approval, latest valid plan and shared counts',async({page})=>{
- const s=await open(page);await expect(page.locator('#daily-plan')).toContainText(s.events[0].actor_id);await expect(page.locator('#daily-counts')).toContainText('9 active tasks');await expect(page.locator('#daily-priorities .daily-task-title').first()).toContainText(s.tasks[0].task_title);await expect(page.locator('#daily-assignments')).toContainText('Unassigned');await expect(page.locator('#daily-followups')).toContainText('Example Reviewer');await expect(page.locator('#daily-deposit-title').locator('..')).toContainText('Deposit updates');await expect(page.locator('.daily-disconnected')).toHaveText('Not connected');await expect(page.locator('#morning-secondary')).not.toHaveAttribute('open');
+ const s=await open(page);await expect(page.locator('#daily-plan')).toContainText(s.events[0].actor_id);await expect(page.locator('#daily-counts')).toContainText('9 active tasks');await expect(page.locator('#daily-pickup')).toContainText(s.tasks[0].task_title);await expect(page.locator('#daily-assignments')).toContainText('Unassigned');await expect(page.locator('#daily-followups')).toContainText('Example Reviewer');await expect(page.locator('#daily-deposit-title').locator('..')).toContainText('Deposit updates');await expect(page.locator('.daily-disconnected')).toHaveText('Not connected');await expect(page.locator('#morning-secondary')).not.toHaveAttribute('open');
  s.events.push(saved(s,2,3));const invalid=saved(s,3,100);invalid.event_metadata.plan.text='';s.events.push(invalid);await page.locator('#morning-command-refresh').click();await expect(page.locator('#daily-plan')).toContainText('Fictional approved SOD 2');await expect(page.locator('#daily-plan')).toContainText('Revision 3');expect(s.writes).toEqual([]);
  await page.locator('#daily-start').click();await expect(page).toHaveURL(/#\/focus$/);await expect(page.locator('#focus-morning-plan')).toContainText('Approved SOD');expect(await page.evaluate(()=>window.OpsMorning.approvedTaskIds())).toContain(s.tasks[0].id);await page.locator('#focus-morning-review').click();await expect(page.locator('#daily-plan')).toContainText('Fictional approved SOD 2');
 });
@@ -24,7 +24,7 @@ test('unapproved staff role cannot sign in or see private dashboard records',asy
 });
 test('desktop first view answers the three questions and enters the displayed task in Focus',async({page})=>{
  const s=await open(page);
- const focus=s.tasks.find(task=>task.status==='in_progress');
+ const focus=s.tasks[0];
  for(const width of [320,390,768,1280,1440,1920]){
   await page.setViewportSize({width,height:640});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`horizontal overflow at ${width}px`).toBe(true);
@@ -38,8 +38,8 @@ test('desktop first view answers the three questions and enters the displayed ta
  await expect(page.locator('#daily-priorities')).toContainText('Overdue');
  await expect(page.locator('#daily-followups')).toContainText('Example Reviewer');
  const F=require('../focus-board-model.js');
- const expected=F.order(s.tasks,T.today()).filter(task=>F.lane(task,T.today())!=='remaining').map(task=>task.task_code+' · '+task.task_title);
- await expect(page.locator('#daily-priorities .daily-task-title')).toHaveText(expected.slice(0,3));
+ const expected=F.order(s.tasks,T.today()).filter(task=>task.id!==focus.id&&!T.hasDependency(task)&&F.lane(task,T.today())!=='remaining').map(task=>task.task_code+' · '+task.task_title);
+ await expect(page.locator('#daily-priorities .daily-task-title')).toHaveText(expected.slice(0,2));
  await page.locator('#daily-priorities .daily-show-all').click();
  await expect(page.locator('#daily-priorities .daily-task-title')).toHaveText(expected);
  await expect(page.locator('#daily-pickup')).toContainText(focus.task_title);
@@ -49,7 +49,7 @@ test('desktop first view answers the three questions and enters the displayed ta
  await page.locator('#focus-next').click();
  const selected=await page.locator('.focus-card[data-offset="0"]').getAttribute('data-task-id');
  await page.locator('#focus-return-morning').click();
- await expect(page.locator('#daily-pickup')).toContainText('Last shown in Focus');
+ await expect(page.locator('#daily-pickup-title')).toHaveText('Pick up here');
  const savedTask=s.tasks.find(task=>task.id===selected);
  await expect(page.locator('#daily-pickup')).toContainText(savedTask.task_title);
  await page.setViewportSize({width:1280,height:640});
@@ -77,14 +77,14 @@ test('high-priority actionable undated tasks appear in attention without inventi
  const completed=mk('a0600000-0000-4000-8000-000000000004','DEMO-DONE','Completed repair','completed','high',{next_action:'Already completed.'});
  s.tasks.push(a06,contact,blocked,completed);
  await page.locator('#morning-command-refresh').click();
- await page.locator('#daily-priorities .daily-show-all').click();
+ await page.locator('#daily-high summary').click();
  for(const width of [1280,1440,1920]){
   await page.setViewportSize({width,height:640});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await expect(page.locator('#daily-priorities')).toContainText('A06');
-  await expect(page.locator('#daily-priorities')).toContainText('High priority · actionable');
+  await expect(page.locator('#daily-high')).toContainText('A06');
+  await expect(page.locator('#daily-high')).toContainText('High priority · actionable');
  }
- await expect(page.locator('#daily-priorities')).toContainText('Contact tenant for access');
+ await expect(page.locator('#daily-high')).toContainText('Contact tenant for access');
  for(const theme of ['veyra','oryn','nilo','ember','verdant','pearl']){
   await page.locator('#workspace-appearance-open').click();
   await page.getByLabel('Workspace theme').selectOption(theme);
@@ -92,10 +92,43 @@ test('high-priority actionable undated tasks appear in attention without inventi
   const audit=await new AxeBuilder({page}).include('.topbar').include('#morning-workflow').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
   expect(audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),theme).toEqual([]);
  }
- await expect(page.locator('#daily-priorities')).not.toContainText('Await contractor availability');
- await expect(page.locator('#daily-priorities')).not.toContainText('Completed repair');
+ await expect(page.locator('#daily-high')).not.toContainText('Await contractor availability');
+ await expect(page.locator('#daily-high')).not.toContainText('Completed repair');
  await expect(page.locator('#daily-followups')).toContainText('Await contractor availability');
  await expect(page.locator('#daily-followups')).not.toContainText('A06');
  await expect(page.locator('#daily-followups')).not.toContainText('Contact tenant for access');
  expect(s.writes).toEqual([]);
+});
+
+test('personal resume survives reload, then yields to the queue when closed elsewhere',async({page})=>{
+ const s=await open(page);
+ await page.locator('#daily-start').click();
+ const note='Confirm the fictional appointment with the site reviewer before preparing the follow-up.';
+ await page.locator('#focus-cue').fill(note);
+ await page.locator('#focus-save-cue').click();
+ await page.locator('#focus-return-morning').click();
+ await page.reload();
+ await expect(page.locator('#daily-pickup-title')).toHaveText('Pick up here');
+ await expect(page.locator('.daily-personal-cue')).toHaveText(note);
+ s.tasks[0].status='completed';
+ await page.locator('#morning-command-refresh').click();
+ await expect(page.locator('#daily-pickup-title')).toHaveText('Start here');
+ await expect(page.locator('#daily-pickup')).not.toContainText(note);
+ expect(s.writes).toEqual([]);
+});
+
+test('urgent dependency stays in Waiting and one-line capture opens unsaved native review',async({page})=>{
+ const s=await open(page);
+ const waiting=s.tasks.find(t=>t.status==='waiting');
+ waiting.priority='urgent';waiting.intake_details.waiting_on='';
+ await page.locator('#morning-command-refresh').click();
+ await expect(page.locator('#daily-followups')).toContainText('No contact recorded');
+ await expect(page.locator('#daily-followups')).toContainText('Urgent');
+ await expect(page.locator('#daily-priorities')).not.toContainText(waiting.task_title);
+ await page.locator('#daily-capture-title').fill('Check the fictional paint sample');
+ await expect(page.locator('#daily-capture-state')).toHaveText('Unsaved');
+ await page.locator('#daily-capture button').click();
+ await expect(page.locator('#task-review')).toContainText('Check the fictional paint sample');
+ await expect(page.locator('#task-save')).toBeDisabled();
+ expect(s.writes.filter(w=>JSON.parse(w.body).p_action==='save')).toEqual([]);
 });
