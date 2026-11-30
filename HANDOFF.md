@@ -1,3 +1,13 @@
+# Secure Records — issue #95
+
+Owner: chatgpt (this session; not an operational staff identity). Claim: 2026-11-30 22:21 UTC to 22:51 UTC. Branch `chatgpt/secure-records-foundation`; base `fb1147f3ae77dc611d98366386bdcca76aa613f5`.
+
+Scope: initial draft-only Secure Records foundation. No production changes, real values, Drive dependency, or staff grants. Connector-only remote work; local Git worktree and Supabase CLI are unavailable for this checkout. The next checkpoint will include a non-deployable SQL review candidate, scoped record contract and fictional validation tests. No claim that an untested SQL draft is a migration.
+
+NEXT STEP: inspect existing staff/property/unit/session schema and Vault documentation; prepare deny-by-default private storage design and synthetic record contract, then verify branch readback and release the claim.
+
+---
+
 # OPS-SHIFT-BRIEF.3 / .5
 
 Owner Codex, 2026-11-30 02:04 UTC, expires 2026-11-30 02:34 UTC. Branch codex/glanceable-shift-brief, base f8358c9. PR #96 implements the approved desktop prototype. Personal cue and selected task are scoped to the staff member, Eastern shift and current tab. Capture reuses Task Intake confirmation and task readback. No schema changes. Node tests, workflow inventory and fictional desktop checks run locally. SQL parity testing caught the proposed browser-only tie-breaker diverging from the scoped snapshot. It remains planned for a coordinated backend change. NEXT STEP: check hosted CI and exact frontend publication.
