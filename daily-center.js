@@ -131,7 +131,7 @@
   const host=$('daily-pickup'),start=$('daily-start'),focus=p?.focus;
   pickupId=focus?.task.id||null;
   host.replaceChildren();
-  $('daily-last-task').hidden=true;
+  $('daily-last-task').hidden=true;$('daily-last-task').textContent='';$('daily-last-task').onclick=null;
   $('daily-pickup-title').textContent=focus?.label||'Start here';
   start.disabled=!p?.active.length;
   start.textContent=focus?(focus.label==='Start here'?'Open task →':'Resume task →'):'Open Focus Board →';

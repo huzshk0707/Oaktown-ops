@@ -54,9 +54,3 @@ test('an explicit contact action is not misrepresented as waiting on the contact
  const waiting={status:'waiting',intake_details:{waiting_on:'Tenant'}};
  assert.equal(T.hasDependency(waiting),true);
 });
-
-test('undated equal-priority tasks use oldest known modification time, with stable missing-date ties',()=>{
- const task=(id,task_title,updated_at)=>({id,task_title,updated_at,status:'pending',priority:'normal'});
- const tasks=[task('1','Alpha',null),task('2','Beta','2026-11-12'),task('3','Zebra','2026-11-01')];
- assert.deepEqual(F.order(tasks,day).map(t=>t.id),['3','2','1']);
-});

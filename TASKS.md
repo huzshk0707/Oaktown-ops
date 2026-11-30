@@ -26,7 +26,7 @@
 - [ ] **OPS-PLANNING-DATA.3 — unify execution:** Read back approved changes through existing authorized/version-checked task workflow and shared snapshot. Waiting tasks remain visible but not falsely “ready to execute”. Preserve old due dates/history and task stable IDs. Refresh Today/Morning/Focus consistently.
 - [ ] **OPS-PLANNING-DATA.4 — acceptance:** Fictional unit/browser/security tests for reviewed save, stale/replayed request, incomplete or intentionally unscheduled task, dependency, Eastern date, auth/sign-out and reduced motion/six themes. Document staff acceptance separately. The dated field count below is insufficient to classify all unscheduled work.
 
-PR #96 read-only Focus tie-breaker: only for equally ranked undated tasks of equal priority, prefer the oldest valid updated_at (or created_at if missing), unknown timestamps last, then existing title and stable ID. This measures record modification age, not verified staff activity. Implemented in shared Focus ordering without changing dates or stored priorities.
+Proposed read-only Focus tie-breaker: only for equally ranked undated tasks of equal priority, prefer the oldest valid updated_at (or created_at if missing), unknown timestamps last, then existing title and stable ID. This measures record modification age, not verified staff activity. Deliver the comparator and the scoped Morning snapshot SQL order together. Hosted database parity testing caught the mismatch in a browser-only implementation.
 
 ## P0 — operational activation and acceptance
 
