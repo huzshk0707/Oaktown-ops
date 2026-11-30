@@ -34,6 +34,55 @@
   for(const [name,state,label] of states){$('daily-'+name+'-step').dataset.state=state;$('daily-'+name+'-state').textContent=label}
   $('daily-dashboard').setAttribute('aria-busy',String(loading));
  }
+ const shiftKey='ops.personal-shift.v1';
+ let shift={},cueTarget=null,captureRef=null,captureTask=null;
+ try{shift=JSON.parse(sessionStorage.getItem(shiftKey))||{}}catch{}
+ function persistShift(){
+  try{sessionStorage.setItem(shiftKey,JSON.stringify(shift));return true}catch{return false}
+ }
+ function eligible(id){
+  if(!readable())return false;
+  const task=store.getData().tasks.find(t=>t.id===id);
+  return task&&!T.hasDependency(task)&&T.classify([task],day).all.length>0;
+ }
+ function rememberChoice(id){
+  if(!eligible(id))return false;
+  const same=shift.user===cloud.user.id&&shift.day===day&&shift.calendar===T.today();
+  shift={user:cloud.user.id,day,calendar:T.today(),id,cues:same?shift.cues||{}:{}};
+  return persistShift();
+ }
+ function currentShift(){return shift.user===cloud.user?.id&&shift.day===day&&shift.calendar===T.today()}
+ function syncCue(){
+  const id=window.OpsFocusBoard?.getSelected();
+  const allowed=!!eligible(id);
+  $('focus-save-cue').disabled=!allowed;$('focus-cue').disabled=!allowed;
+  if(cueTarget===(allowed?id:null))return;
+  cueTarget=allowed?id:null;
+  $('focus-cue').value=currentShift()&&allowed?shift.cues?.[id]||'':'';
+  $('focus-cue-state').textContent='';
+ }
+ window.addEventListener('ops-focus-selection',syncCue);
+ $('focus-cue').oninput=()=>{$('focus-cue-state').textContent='Unsaved'};
+ $('focus-save-cue').onclick=()=>{
+  if(!eligible(cueTarget)||cueTarget!==window.OpsFocusBoard.getSelected())return;
+  rememberChoice(cueTarget);shift.cues[cueTarget]=$('focus-cue').value.trim();
+  $('focus-cue-state').textContent=persistShift()?'Saved in this tab':'Available until reload';
+ };
+ $('daily-capture-title').oninput=()=>{
+  captureRef=null;captureTask=null;$('daily-capture-state').textContent=$('daily-capture-title').value?'Unsaved':'';
+ };
+ $('daily-capture').onsubmit=e=>{
+  e.preventDefault();const title=$('daily-capture-title').value.trim();
+  if(!readable()||!title||captureTask)return;
+  const ref=captureRef||'QC-'+crypto.randomUUID();
+  const payload=window.OpsMorningModel.taskExport({status:'reviewed',code:'Quick capture',kind:'entry',body:title,receivedAt:new Date().toISOString(),review:{title,action:title,urgency:'normal'}},ref,day);
+  if(window.OpsTaskIntakeUI.prepare(payload)){captureRef=ref;$('daily-capture-state').textContent='Unsaved · in Task Intake review'}
+  else $('daily-capture-state').textContent='Unsaved · finish the open intake review';
+ };
+ window.addEventListener('ops-task-intake-saved',event=>{
+  const receipt=event.detail?.proposals?.find(p=>p.proposal_ref===captureRef);
+  if(receipt){captureTask=receipt.task_id;render();if(readable())store.refresh()}
+ });
  function taskTitle(task){return (task.task_code?task.task_code+' · ':'')+(task.task_title||'Untitled task')}
  function taskRow(task,view){
   const F=window.OpsFocusBoardModel,info=task.intake_details||{},schedule=T.scheduled(task);
@@ -44,7 +93,9 @@
    const who=typeof info.waiting_on==='string'?info.waiting_on.trim():'';
    const reason=typeof info.blocked_reason==='string'?info.blocked_reason.trim():'';
    const blocker=reason?'Blocked · '+reason:task.status==='blocked'?'Blocked · reason not recorded':'Waiting contact not recorded';
-   copy.append(node('strong',who||blocker,'daily-dependency'),button);
+   copy.append(button,node('strong',who||'No contact recorded','daily-dependency'));
+   if(reason||task.status==='blocked')copy.append(node('span',blocker,'daily-task-meta'));
+   if(task.priority==='urgent')copy.append(node('span','Urgent','daily-urgent'));
    const followUp=info.follow_up?.date;
    if(T.validDate(followUp))copy.append(node('span','Follow-up · '+followUp,'daily-task-meta'));
   }else{
@@ -68,7 +119,7 @@
   for(const task of tasks.slice(0,limit))list.append(taskRow(task,view));
   host.append(list);
   if(tasks.length>limit){
-   const more=node('button','Show all '+tasks.length+' tasks','button daily-show-all');
+   const more=node('button','+'+(tasks.length-limit)+' more','button daily-show-all');
    more.type='button';more.onclick=()=>{
     for(const task of tasks.slice(limit))list.append(taskRow(task,view));
     more.remove();list.children[limit].querySelector('button').focus();
@@ -80,15 +131,25 @@
   const host=$('daily-pickup'),start=$('daily-start'),focus=p?.focus;
   pickupId=focus?.task.id||null;
   host.replaceChildren();
+  $('daily-last-task').hidden=true;$('daily-last-task').textContent='';$('daily-last-task').onclick=null;
+  $('daily-pickup-title').textContent=focus?.label||'Start here';
   start.disabled=!p?.active.length;
-  start.textContent=focus?'Open task in Focus Board →':'Open Focus Board →';
+  start.textContent=focus?(focus.label==='Start here'?'Open task →':'Resume task →'):'Open Focus Board →';
   if(!p)return;
   if(!focus){
    host.append(node('p',p.active.length?'Every active task is waiting or blocked.':'No active tasks to pick up.','daily-empty'));
    return;
   }
   const task=focus.task,action=task.intake_details?.next_action;
-  host.append(node('p',focus.label,'daily-pickup-label'),node('h3',taskTitle(task)),node('p','Next action','daily-task-meta'),node('p',typeof action==='string'&&action.trim()?action.trim():'Next action not recorded.','daily-pickup-action'));
+  const data=store.getData(),unit=data.units.find(u=>u.id===task.unit_id);
+  const property=data.properties.find(p=>p.id===(task.property_id||unit?.property_id));
+  if(property)host.append(node('p',[property.street_address,unit?.unit_label].filter(Boolean).join(' · '),'daily-pickup-context'));
+  const cue=currentShift()?shift.cues?.[task.id]:null;
+  host.append(node('h3',taskTitle(task)),node('p',cue||action||'Next action not recorded.',cue?'daily-pickup-action daily-personal-cue':'daily-pickup-action'));
+  const lastTask=p.active.find(t=>t.id===shift.id&&eligible(t.id));
+  if(!currentShift()&&shift.user===cloud.user.id&&lastTask&&lastTask.id!==task.id){
+   const link=$('daily-last-task');link.hidden=false;link.textContent='Last worked on '+taskTitle(lastTask);link.onclick=()=>window.OpsFocusBoard.openTask(lastTask.id);
+  }
  }
  function approvedTaskIds(){if(!readable()||!record||phase!=='ready'||day!==T.today())return [];const active=new Set(T.classify(store.getData().tasks,day).all.map(t=>t.id));return record.event_metadata.plan.rows.filter(r=>r.type==='task'&&active.has(r.id)).map(r=>r.id)}
  function renderFocusPlan(){
@@ -106,16 +167,25 @@
   last.textContent=lastRefresh?'Last successful refresh · '+stamp(lastRefresh)+(stale?' · stale':''):'No successful refresh';
   $('daily-date').disabled=!cloud.user;
   $('daily-brief').hidden=!access;
-  const p=access?M.project(data.tasks,day,window.OpsFocusBoard.getSelected()):null;
+  const p=access?M.project(data.tasks,day,currentShift()?shift.id:null):null;
   $('daily-active-count').textContent=p?.active.length??'—';
   $('daily-active-label').textContent=p?.active.length===1?' active task':' active tasks';
   $('daily-attention-count').textContent=p?.attention.length??'—';
   $('daily-followup-count').textContent=p?.waiting.length??'—';
+  if(p&&currentShift()&&shift.id&&!eligible(shift.id)){shift={};persistShift()}
   renderPickup(p);
+  $('daily-capture').hidden=!access;
+  if(access&&captureTask&&data.tasks.some(t=>t.id===captureTask)){
+   $('daily-capture-state').textContent='Saved to Ops';$('daily-capture-title').value='';captureTask=null;captureRef=null;
+  }else if(access&&captureTask)$('daily-capture-state').textContent='Receipt received · awaiting task readback';
+  const high=$('daily-high');high.hidden=!p?.high.length;
+  high.querySelector('div').replaceChildren();high.querySelector('summary').textContent='High priority · actionable ('+(p?.high.length||0)+')';
+  const listed=tasks=>tasks.filter(t=>t.id!==pickupId&&($('daily-last-task').hidden||t.id!==shift.id));
+  if(p?.high.length)taskList(high.querySelector('div'),listed(p.high),'Shown above.',{view:'attention',limit:2});
   if(!p){for(const id of ['daily-priorities','daily-assignments','daily-followups'])$(id).replaceChildren()}
   else{
-   taskList($('daily-priorities'),p.attention,'No overdue, due or urgent tasks.',{view:'attention'});
-   taskList($('daily-followups'),p.waiting,'No waiting or blocked tasks recorded.',{view:'waiting'});
+   taskList($('daily-priorities'),listed(p.attention),p.attention.length?'Shown above.':'No overdue, due or urgent tasks.',{view:'attention',limit:2});
+   taskList($('daily-followups'),p.waiting,'No waiting or blocked tasks recorded.',{view:'waiting',limit:2});
    const owners=$('daily-assignments');owners.replaceChildren();
    for(const group of p.owners){const section=node('details',null,'daily-owner');section.open=true;section.append(node('summary',group.label+' · '+group.tasks.length+' active'));const list=node('div');taskList(list,group.tasks,'');section.append(list);owners.append(section)}
    if(!p.owners.length)owners.append(node('p','No saved assignments.','daily-empty'));
@@ -165,7 +235,9 @@
  window.addEventListener('ops-today-state',()=>{if(store.getState()==='error'){ticket++;phase='error'}render()});
  window.addEventListener('ops-sod-change',()=>{const saved=window.OpsSod.getApproved();if(readable()&&M.validApproval(saved,day)&&saved.id!==lastLocalId){lastLocalId=saved.id;if(!record||M.latest([record,saved],day)===saved){record=saved;phase='ready'}}render()});
  window.addEventListener('ops-workspace-change',render);
- window.addEventListener('ops-auth-change',()=>{ticket++;record=null;lastLocalId=null;phase='idle';lastRefresh=null;issue='';day=T.today();$('daily-date').value=day;render()});
+ window.addEventListener('ops-auth-change',()=>{if(!cloud.user||shift.user!==cloud.user.id){shift={};try{sessionStorage.removeItem(shiftKey)}catch{}}
+  cueTarget=null;$('focus-cue').value='';$('focus-cue-state').textContent='';captureRef=null;captureTask=null;$('daily-capture-title').value='';$('daily-capture-state').textContent='';
+  ticket++;record=null;lastLocalId=null;phase='idle';lastRefresh=null;issue='';day=T.today();$('daily-date').value=day;render()});
  let eastern=T.today();setInterval(()=>{const next=T.today();if(next!==eastern){const follow=day===eastern;eastern=next;if(follow){day=next;record=null;ticket++;phase='idle';lastRefresh=null;$('daily-date').value=day;render();if(readable())refreshPlan()}}},60000);
- window.OpsDaily=Object.freeze({refreshPlan,renderFocusPlan,approvedTaskIds});render();
+ window.OpsDaily=Object.freeze({rememberChoice,refreshPlan,renderFocusPlan,approvedTaskIds});render();
 })();

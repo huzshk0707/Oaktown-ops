@@ -57,7 +57,7 @@
   const all=rows();if(!all.length)return;
   const at=Math.max(0,all.findIndex(t=>t.id===(inside?detailId:selectedId)));
   const next=where==='first'?0:where==='last'?all.length-1:Math.max(0,Math.min(all.length-1,at+where));if(at===next)return;
-  selectedId=all[next].id;if(inside){detailId=selectedId;detailScroll=0;body.scrollTop=0;interaction++}
+  selectedId=all[next].id;window.OpsDaily?.rememberChoice(selectedId);if(inside){detailId=selectedId;detailScroll=0;body.scrollTop=0;interaction++}
   render();
   if(inside){$('focus-detail-title').focus({preventScroll:true});animate(body,[{opacity:.5,transform:'translateX('+(next>at?10:-10)+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:180})}
   else for(const item of track.children)animate(item,[{translate:(next>at?38:-38)+'px 0',scale:'.98',opacity:.3},{translate:(next>at?-3:3)+'px 0',scale:'1',offset:.8},{translate:'0px 0',scale:'1',opacity:item.dataset.offset==='0'?1:innerWidth<741?.5:.35}],{duration:330,easing:'cubic-bezier(.2,.75,.25,1)'});
@@ -74,6 +74,7 @@
  }
  function openDetail(){
   if(!active||store.getState()!=='ready'||document.querySelector('dialog[open]')||!rows().some(t=>t.id===selectedId))return;
+  window.OpsDaily?.rememberChoice(selectedId);
   closing++;interaction++;detailId=selectedId;detailScroll=0;boardScroll=scrollY;pointer=null;reviewBusy=false;
   dialog.showModal();document.body.classList.add('focus-detail-open');renderDetail(rows(),store.getState());body.scrollTop=0;$('focus-detail-title').focus({preventScroll:true});
   animate(dialog,[{opacity:0,transform:'translateY(18px) scale(.98)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'});
@@ -154,7 +155,7 @@
  document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden){reference=T.today();render()}});
  function openTask(id){
   if(!window.OpsCloud.user||store.getState()!=='ready'||!rows().some(task=>task.id===id))return false;
-  selectedId=id;
+  selectedId=id;window.OpsDaily?.rememberChoice(id);
   reviewReturn=null;
   if(active)render();else window.OpsWorkspace.navigate('focus');
   return true;

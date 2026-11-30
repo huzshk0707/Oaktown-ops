@@ -10,8 +10,23 @@
 
 - [x] **OPS-SHIFT-BRIEF.1:** Implemented the first desktop view and the exact Focus Board handoff in [PR #89](https://github.com/huzshk0707/Oaktown-ops/pull/89). Verified the layout, unavailable and empty states, themes and keyboard navigation with fictional records.
 - [x] **OPS-SHIFT-BRIEF.2:** Rehearsed Friday with fictional records in [PR #90](https://github.com/huzshk0707/Oaktown-ops/pull/90). Verified task review, the saved resume step after reload and the EOD draft with attributed fixtures. Native capture and readback are covered in OPS-PERSONAL-WORK.1.
-- [ ] **OPS-SHIFT-BRIEF.3:** Persist an explicit Focus choice for the staff member and shift. Reopen the same eligible task and its current saved next action after reload. Check sign-out, changed access and tasks closed elsewhere.
+- [x] **OPS-SHIFT-BRIEF.3:** Persist an explicit Focus choice for the staff member and shift. Reopen the same eligible task and its current saved next action after reload. Check sign-out, changed access and tasks closed elsewhere.
 - [ ] **OPS-SHIFT-BRIEF.4:** Let staff configure the Friday hours commitment. Create or surface one occurrence per applicable work date and keep retries and refreshes from duplicating it.
+
+- [x] **OPS-SHIFT-BRIEF.5 — glanceable first view (desktop 1440/1920):** PR #96 implements one hero using the same Focus ordering and daily projection. With no eligible saved staff/shift choice, choose the first eligible task and offer the previous eligible task as a quiet link. An explicit eligible choice changes the hero to Pick up here. Recheck against the authorized active snapshot after refresh, sign-out, access changes or closure. Ignore waiting/blocked candidates in both paths.
+- [x] Partition by dependency first. Count distinct overdue/due-today/urgent tasks as attention, remaining high-priority actionable tasks separately, and dependencies as Waiting. Totals include a task shown in the hero; remove visible duplicate rows by ID before computing hidden-row links. Keep urgency and missing contact visible within Waiting. Undated alone never implies late.
+- [x] Support a short staff-written resume cue that wraps in full. The existing reviewed RPC accepts `next_action` but has no independent cue field. Preserve the original action. A separate shared `intake_details.resume_cue` requires an additive RPC migration plus client validation, version checks, audit and exact readback. Implemented as a personal per-tab shift cue, cleared on sign-out.
+- [x] Bring the one-line **OPS-QUICK-CAPTURE** entry point into this slice. Route to existing reviewed Task Intake and display Saved only after verified receipt/readback. Preserve the draft on failure. Keep one task store.
+- [x] Acceptance: fictional first shift, return, closed/blocked selection, urgent dependency with unknown contact, undated high and normal work, long cue, unsaved/reviewed/saved capture. Keep three questions and primary action above the fold at 1440×640 and 1920×640. Verify labeled semantic color tokens with axe AA across all six actual Ops themes.
+
+## Next build prerequisite — OPS-PLANNING-DATA
+
+- [ ] **OPS-PLANNING-DATA.1 — inspect/accept scope:** Review existing Needs Planning, `OpsToday`, Morning, Focus, task editor/RPC, EOD constraints and task metadata. Capture representative fictional before/after screens. Propose minimal additive flow; no parallel dashboard/task storage.
+- [ ] **OPS-PLANNING-DATA.2 — reviewed metadata:** For a selected active task, surface saved owner, next action, waiting-on/blocker, due and follow-up state; explicitly choose a confirmed follow-up/check date or **no date needed**. Missing information remains unknown; no inferred dates, owners, property links or payments. Review exact changed fields before save.
+- [ ] **OPS-PLANNING-DATA.3 — unify execution:** Read back approved changes through existing authorized/version-checked task workflow and shared snapshot. Waiting tasks remain visible but not falsely “ready to execute”. Preserve old due dates/history and task stable IDs. Refresh Today/Morning/Focus consistently.
+- [ ] **OPS-PLANNING-DATA.4 — acceptance:** Fictional unit/browser/security tests for reviewed save, stale/replayed request, incomplete or intentionally unscheduled task, dependency, Eastern date, auth/sign-out and reduced motion/six themes. Document staff acceptance separately. The dated field count below is insufficient to classify all unscheduled work.
+
+Proposed read-only Focus tie-breaker: only for equally ranked undated tasks of equal priority, prefer the oldest valid updated_at (or created_at if missing), unknown timestamps last, then existing title and stable ID. This measures record modification age, not verified staff activity. Deliver the comparator and the scoped Morning snapshot SQL order together. Hosted database parity testing caught the mismatch in a browser-only implementation.
 
 ## P0 — operational activation and acceptance
 
@@ -24,13 +39,6 @@
 - [ ] **OPS-ACTIVATE-TASK-CONNECTION.3 — approved fictional write acceptance:** Only after the read-only check, preview, explicitly approve, write, audit/readback and replay-test one disposable General Operations task. Test stale version, revoked grant and read-only denial. Confirm exact Ops refresh. **Exit:** verified receipt and audit evidence, no real tenant task touched.
 - [ ] **OPS-LEASE-PAGE8.ACTIVATE.1 — backend:** Compare exact staged migration `20261116060547` with live history; seek separate operator authorization and safely apply only after preflight. Confirm RLS, grants, schema/RPC and unchanged existing records. **Not yet live at latest check.**
 - [ ] **OPS-LEASE-PAGE8.ACTIVATE.2 — original-source acceptance:** Verify clean unsigned approved full master, page-7/disclosure/deposit choices, five completed examples and exact page-8 mapping. Treat saved preparation approval, unsigned PDF and an executed lease as distinct states.
-
-## P1 — one-task-at-a-time Daily Work Readiness
-
-- [ ] **OPS-PLANNING-DATA.1 — inspect/accept scope:** Review existing Needs Planning, `OpsToday`, Morning, Focus, task editor/RPC, EOD constraints and task metadata. Capture representative fictional before/after screens. Propose minimal additive flow; no parallel dashboard/task storage.
-- [ ] **OPS-PLANNING-DATA.2 — reviewed metadata:** For a selected active task, surface saved owner, next action, waiting-on/blocker, due and follow-up state; explicitly choose a confirmed follow-up/check date or **no date needed**. Missing information remains unknown; no inferred dates, owners, property links or payments. Review exact changed fields before save.
-- [ ] **OPS-PLANNING-DATA.3 — unify execution:** Read back approved changes through existing authorized/version-checked task workflow and shared snapshot. Waiting tasks remain visible but not falsely “ready to execute”. Preserve old due dates/history and task stable IDs. Refresh Today/Morning/Focus consistently.
-- [ ] **OPS-PLANNING-DATA.4 — acceptance:** Fictional unit/browser/security tests for reviewed save, stale/replayed request, incomplete or intentionally unscheduled task, dependency, Eastern date, auth/sign-out and reduced motion/six themes. Document staff acceptance separately. The dated field count below is insufficient to classify all unscheduled work.
 
 ## P1 — trustworthy personal EOD
 

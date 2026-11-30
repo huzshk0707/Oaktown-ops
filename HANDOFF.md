@@ -1,3 +1,7 @@
+# OPS-SHIFT-BRIEF.3 / .5
+
+Owner Codex, 2026-11-30 02:04 UTC, expires 2026-11-30 02:34 UTC. Branch codex/glanceable-shift-brief, base f8358c9. PR #96 implements the approved desktop prototype. Personal cue and selected task are scoped to the staff member, Eastern shift and current tab. Capture reuses Task Intake confirmation and task readback. No schema changes. Node tests, workflow inventory and fictional desktop checks run locally. SQL parity testing caught the proposed browser-only tie-breaker diverging from the scoped snapshot. It remains planned for a coordinated backend change. NEXT STEP: check hosted CI and exact frontend publication.
+
 ## Activation guide reconciled
 
 The dated read-only assessment and the later Morning Plan instructions are both retained. The diff against Friday contains documentation only. Claim released. Next step: verify hosted CI and merge after Friday.
