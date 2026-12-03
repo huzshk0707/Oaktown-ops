@@ -1,6 +1,6 @@
 # PR #98 deployment
 
-Ravi claim 2026-12-03 17:24 UTC through 17:54 UTC, branch ravi/firm-book-download at 3c840a0. Deployment authorized. NEXT STEP: resolve the cross-spawn audit gate, verify hosted CI, merge and check Pages.
+Ravi claim 2026-12-03 17:24 UTC through 17:54 UTC, branch ravi/firm-book-download at 3c840a0. Deployment authorized. Updated both locks to cross-spawn 7.1.2. npm audit reports zero vulnerabilities, frozen Deno check and 245 unit tests passed. NEXT STEP: verify hosted CI for this checkpoint, merge and check Pages.
 
 # Firm Book download repair
 
