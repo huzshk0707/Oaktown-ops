@@ -1,6 +1,10 @@
 # Firm Book download repair
 
-Owner Ravi. Base fb1147f. Branch ravi/firm-book-download. Claim 2026-12-03 17:16 UTC through 17:46 UTC. NEXT STEP: reproduce the Firm Book validation alert in generator.html with fictional recipients.
+Ravi · ravi/firm-book-download · base fb1147f · PR #98. Claim released for review.
+
+The embedded generator blocked an otherwise complete addressee when both Firm Book sender and landlord were missing. The former alert printed only the street. generator.html now focuses the specific field in a batch-local correction form, then retries the same export. A missing sender requires staff confirmation or replacement. Firm Book rows preserve the original recipient and address strings.
+
+Verified with fictional records in tests/downloads.e2e.spec.cjs. Both completed and corrected batches opened as one-page landscape Letter PDFs. PDF.js compared the six rendered address lines against the exact preview strings and their rendered ink. Current selection, street edit and row order survived correction. Node unit suite passed. NEXT STEP: review PR #98 and its hosted checks before release.
 
 # OPS-SHIFT-BRIEF.3 / .5
 
