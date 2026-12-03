@@ -2,6 +2,12 @@
 
 **Active delivery index · 2026-11-22.** Authoritative for new work until reviewed/superseded. Historical checklist snapshots below are retained for investigation but must not be re-executed solely because an old box is unchecked. This is **planning, not production write or merge permission**. Consult [ROADMAP](docs/ROADMAP.md), [HANDOFF](HANDOFF.md), [AGENTS](AGENTS.md), and current main/PR status before a new task is claimed.
 
+## Firm Book download — PR #98
+
+- [x] Reproduce the property-only alert and distinguish missing sender identity from missing recipient or address.
+- [x] Add field-specific review and retry on the same batch. Preserve exact entered mailing lines in the Firm Book.
+- [x] Exercise direct download and correction in Chromium, open both PDFs and check the rendered entries.
+
 ## Individual task archiving
 
 - [x] Implemented in [PR #92](https://github.com/huzshk0707/Oaktown-ops/pull/92) for review. The fictional browser round trip verifies that the selected task returns to active work as In Progress. Staff manual acceptance follows approved release.

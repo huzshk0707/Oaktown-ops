@@ -1,3 +1,15 @@
+# PR #98 deployment
+
+Ravi claim 2026-12-03 17:24 UTC through 17:54 UTC, branch ravi/firm-book-download at 3c840a0. Deployment authorized. Updated both locks to cross-spawn 7.1.2. npm audit reports zero vulnerabilities, frozen Deno check and 245 unit tests passed. NEXT STEP: verify hosted CI for this checkpoint, merge and check Pages.
+
+# Firm Book download repair
+
+Ravi · ravi/firm-book-download · base fb1147f · PR #98. Claim released for review.
+
+The embedded generator blocked an otherwise complete addressee when both Firm Book sender and landlord were missing. The former alert printed only the street. generator.html now focuses the specific field in a batch-local correction form, then retries the same export. A missing sender requires staff confirmation or replacement. Firm Book rows preserve the original recipient and address strings.
+
+Verified with fictional records in tests/downloads.e2e.spec.cjs. Both completed and corrected batches opened as one-page landscape Letter PDFs. PDF.js compared the six rendered address lines against the exact preview strings and their rendered ink. Current selection, street edit and row order survived correction. Node unit suite passed. NEXT STEP: review PR #98 and its hosted checks before release.
+
 # OPS-SHIFT-BRIEF.3 / .5
 
 Owner Codex, 2026-11-30 02:04 UTC, expires 2026-11-30 02:34 UTC. Branch codex/glanceable-shift-brief, base f8358c9. PR #96 implements the approved desktop prototype. Personal cue and selected task are scoped to the staff member, Eastern shift and current tab. Capture reuses Task Intake confirmation and task readback. No schema changes. Node tests, workflow inventory and fictional desktop checks run locally. SQL parity testing caught the proposed browser-only tie-breaker diverging from the scoped snapshot. It remains planned for a coordinated backend change. NEXT STEP: check hosted CI and exact frontend publication.
