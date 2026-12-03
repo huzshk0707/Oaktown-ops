@@ -1,3 +1,7 @@
+# PR #98 deployment
+
+Ravi claim 2026-12-03 17:24 UTC through 17:54 UTC, branch ravi/firm-book-download at 3c840a0. Deployment authorized. NEXT STEP: resolve the cross-spawn audit gate, verify hosted CI, merge and check Pages.
+
 # Firm Book download repair
 
 Ravi · ravi/firm-book-download · base fb1147f · PR #98. Claim released for review.
